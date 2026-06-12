@@ -1,6 +1,4 @@
 /** @Author ITsMagic */
-public SpatialObject wheelPivot;
-
 @AutoWired 
 private VehicleWheel vw;
 
@@ -21,12 +19,7 @@ public void start() {
 @Override
 public void posWheelPhysics() { 
   if(vw == null) return;
-  Vector3 mp = vw.getModelPosition();
-  Vector3 pivot = wheelPivot.globalPosition;
-  float dist = mp.distance(pivot);
-  VehiclePhysics vp = myObject.findComponentInParent(VehiclePhysics.class);
-  float suspensionLenght = vp.getSuspensionLength() / 100f;
-  float traveledPercentage = dist / suspensionLenght;
+  float traveledPercentage = vw.getSuspensionTravelPercentage();
   float restLength = vw.getSuspensionRestLength();
 
   float applyCamber = 0;
@@ -47,20 +40,8 @@ public void posWheelPhysics() {
     applyCamber *= -1f;
   }
 
-  applyCamberToWheel(applyCamber);
+  vw.camber = applyCamber;
 }
-
-/* TODO: reduce ram usage */
-public void applyCamberToWheel(float applyCamber) {
-  Matrix4 childMat = new Matrix4();
-  childMat.setRotation(myObject.rotation);
-
-  Matrix4 mat = new Matrix4();
-  mat.setRotation(Quaternion.createFromEuler(0, 0, applyCamber));
-
-  Matrix4 mm = mat.mul(childMat);
-  myObject.rotation = mm.getRotation();
-} 
 
 /* TODO: reduce ram usage */
 public boolean determineInverseSide() {

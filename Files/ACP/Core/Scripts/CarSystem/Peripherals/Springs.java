@@ -22,5 +22,6 @@ void execute() {
     if (look) {
       myObject.lookTo(axle);
     }
+    myObject.transform.recalculateMatrices();
   } 
 }

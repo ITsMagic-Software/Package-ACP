@@ -23,6 +23,7 @@ class Springs extends Component {
        if (look) { //[I-S]LN=21;[I-E]
          myObject.lookTo(axle); //[I-S]LN=22;[I-E]
        } //[I-S]LN=23;[I-E]
-     }  //[I-S]LN=24;[I-E]
-   } //[I-S]LN=25;[I-E]
+       myObject.transform.recalculateMatrices(); //[I-S]LN=24;[I-E]
+     }  //[I-S]LN=25;[I-E]
+   } //[I-S]LN=26;[I-E]
 }

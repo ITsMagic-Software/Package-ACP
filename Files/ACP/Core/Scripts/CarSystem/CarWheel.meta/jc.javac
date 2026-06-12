@@ -25,13 +25,22 @@ public class CarWheel extends Component implements ICarWheel {
   @Order(idx = {8})
   public boolean invertSimulatedRotation = false;
 
-  @AutoWired private WheelSkidMark wsk;
-  @AutoWired private VehicleWheel vw;
-  @AutoWired private VehiclePhysics vp;
+  @Order(idx = {9})
+  public float burnoutAngleIntensity = 500;
+
+  @AutoWired
+  private WheelSkidMark wsk;
+  @AutoWired
+  private VehicleWheel vw;
+  @AutoWired
+  private VehiclePhysics vp;
   private ICarMotor motor;
 
   @Order(idx = {9})
-  public ParticleEmitter throttleParticle;
+  public ObjectFile smokeParticleFile;
+
+  private ParticleEmitter throttleParticle;
+  private SpatialObject smokePO;
 
   private float activeBrake;
   private float activeHBrake;
@@ -49,6 +58,14 @@ public class CarWheel extends Component implements ICarWheel {
   public void start() {
     motor = findMotor();
     startFriction = vw.getFrictionSlip();
+
+    SpatialObject po = myObject.parent.instantiateAsChild(smokeParticleFile);
+    smokePO = po;
+    po.position = myObject.position;
+    Quaternion rot = new Quaternion();
+    rot.lookTo(myObject.back());
+    po.globalRotation = rot;
+    throttleParticle = po.findComponent(ParticleEmitter.class);
   }
 
   /// Repeat every frame
@@ -85,6 +102,33 @@ public class CarWheel extends Component implements ICarWheel {
     vw.setBlockRotation(blockRotI);
 
     calculatePivot();
+    updateSmokeDir();
+  }
+
+  private Vector3 calculateBottomWheelLocalPos() {
+      Vector3 p = myObject.position.copy();
+      float y = p.getY();
+      y -= vw.radius;
+      p.setY(y);
+      return p;
+  } 
+
+  private Vector3 calculateSteerVector() {
+    Vector3 up = myObject.up();
+    Vector3 right = myObject.getChildAt(0).right();
+    Vector3 dir = up.cross(right);
+    return dir;
+  }
+
+  private void updateSmokeDir() {
+    Vector3 dir = calculateSteerVector();
+    Quaternion rot = new Quaternion();
+    rot.lookTo(dir);
+    smokePO.globalRotation = rot;
+    
+    Vector3 p = calculateBottomWheelLocalPos();
+    p.setY(p.getY() + 0.01f);
+    smokePO.position = p;
   }
 
   private void calculatePivot() {
@@ -143,12 +187,12 @@ public class CarWheel extends Component implements ICarWheel {
   /* override */
   public void emitThrottleParticle(float i, boolean forward) {
     if (torque) {
-      emitThrrotleParticleTime = 0.5f;
+      emitThrrotleParticleTime = 0.05f;
       if (invertSimulatedRotation) forward = !forward;
       if (forward) {
-        vw.incrementRotation(Math.bySecond(15 * i));
+        vw.incrementRotation(Math.bySecond(burnoutAngleIntensity * i));
       } else {
-        vw.incrementRotation(Math.bySecond(-15 * i));
+        vw.incrementRotation(Math.bySecond(-burnoutAngleIntensity * i));
       }
     }
   }
@@ -161,8 +205,8 @@ public class CarWheel extends Component implements ICarWheel {
   public ICarMotor findMotor() {
     ICarMotor c = (ICarMotor) myObject.findComponentInParent(ICarMotor.class);
     if (c == null) {
-        throw new NullPointerException("no motor found");
-    } 
+      throw new NullPointerException("no motor found");
+    }
     return c;
   }
 

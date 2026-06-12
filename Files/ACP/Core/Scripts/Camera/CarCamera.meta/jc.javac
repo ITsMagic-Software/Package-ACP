@@ -1,13 +1,16 @@
 /* @Author ITsMagic */
 
-@AutoWired private SmoothCameraFollow scf;
+@AutoWired
+private SmoothCameraFollow scf;
+@AutoWired
+private OrbitalCameraFollow ocf;
 
 /// Run only once
 void start() {}
 
 /// Repeat every frame
 void repeat() {
-  SpatialObject target = scf.getTarget();
+  SpatialObject target = findTarget();
   if (target != null) {
     if (!target.enabled) {
       target = null;
@@ -28,12 +31,34 @@ void repeat() {
         target = cm.myObject;
         CarCameraSettings ccs = target.findComponent(CarCameraSettings.class);
         if (ccs != null) {
-          scf.distance = ccs.distance;
-          scf.height = ccs.height;
-        } 
-        scf.setTarget(target);
+          if (scf != null && scf.enabled) {
+            scf.distance = ccs.distance;
+            scf.height = ccs.height;
+          } else if (ocf != null && ocf.enabled) {
+            ocf.distance = ccs.distance;
+            ocf.height = ccs.height;
+          } 
+        }
+        setTarget(target);
         break;
       }
     }
+  }
+}
+
+SpatialObject findTarget() {
+  if (scf != null && scf.enabled) {
+    return scf.target;
+  } else if (ocf != null && ocf.enabled) {
+    return ocf.target;
+  }
+  return null;
+}
+
+void setTarget(SpatialObject o) {
+  if (scf != null && scf.enabled) {
+    scf.target = o;
+  } else if (ocf != null && ocf.enabled) {
+    ocf.target = o;
   }
 }

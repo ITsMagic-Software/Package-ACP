@@ -1,8 +1,9 @@
 /** @Author ITsMagic */
 private int maxSkids = 12;
-
 private float skidLength = 0.6f;
 private float skidWidth = 0.3f;
+private float skidSoundSpeed = 0.5f;
+
 public float groundOffset = 0.05f;
 public float skidTolerance = 0.8f;
 
@@ -13,7 +14,8 @@ public MaterialFile materialFile;
 private Vertex vertex = new Vertex();
 
 private ModelRenderer mr;
-@AutoWired private VehicleWheel vw;
+@AutoWired
+private VehicleWheel vw;
 private int buildedMaxSkids = -1;
 private Vector3Buffer vertices;
 private Vector3Buffer normals;
@@ -27,7 +29,8 @@ private final int trianglesPerSkid = 2;
 
 private float externalEmit = 0;
 
-@AutoWired private SoundPlayer sp;
+@AutoWired
+private SoundPlayer sp;
 
 private float timeNoSound;
 
@@ -40,7 +43,7 @@ public void start() {
   mr.setMaterialFile(materialFile);
   mr.setCastShadowEnabled(false);
   mr.vertex = vertex;
-}
+} 
 
 /// Repeat every frame
 @Override
@@ -54,9 +57,10 @@ public void repeat() {
     sp.volume = Math.clamp(volume * skidSoundVolume, 0.0f, 0.8f);
     if (timeNoSound >= skidSoundFadeOut && sp.loop) {
       sp.loop = false;
+      sp.speed = skidSoundSpeed;
       sp.stop();
     }
-  } 
+  }
 
   float s = vw.skidding;
   s = Math.clamp(0f, s, 1f);
@@ -90,6 +94,7 @@ private void internalEmit(float s) {
 
       sp.play();
       sp.loop = true;
+      sp.speed = skidSoundSpeed;
       timeNoSound = 0;
     }
   }
